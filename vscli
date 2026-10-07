@@ -234,7 +234,7 @@ get_installation_info() {
 }
 
 patch_for_android() {
-  "${CODE}" update
+  code_cli update
   if [ $# -gt 0 ]; then
     case "$1" in
       help | -h | --help)
