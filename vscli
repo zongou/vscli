@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+
+# Get latest version
+# curl https://update.code.visualstudio.com/api/releases/stable
+# curl https://update.code.visualstudio.com/api/commits/stable/server-linux-x64-web
+# curl https://update.code.visualstudio.com/api/commits/stable/server-linux-x64-web
+
+json_latest=$(curl -Ss https://update.code.visualstudio.com/api/update/server-alpine-arm64-web/stable/latest)
+echo $json_latest
+productVersion=$(echo $json_latest | grep -Eo "\"productVersion\":\"[0-9]+\.[0-9]+\.[0-9]+\"" | grep -Eo "[0-9]+\.[0-9]+\.[0-9]+")
+echo productVersion=$productVersion
+url=$(echo $json_latest | grep -Eo "\"url\":\"https?://[^ ]+\"" | grep -Eo '(https?|ftp)://[A-Za-z0-9._~:/?#@!$&'"'"'()*+,;=%-]+')
+echo url=$url
+version=$(echo $json_latest | grep -Eo "\"version\":\"[a-zA-Z0-9]+\"" | cut -d: -f2 | grep -Eo "[a-zA-Z0-9]+")
+echo version=$version
+
+if ! test -e cli; then
+    echo Downloading vscode-server ${productVersion}
+    mkdir -p cli
+    curl -S ${url} | gzip -d | tar -C cli -x --strip-component=1
+fi
+
+./musl-run ./cli/bin/code-server \
+    --host=0.0.0.0 \
+    --port=8000 \
+    --without-connection-token \
+    --accept-server-license-terms
+    
+    
+# socat TCP-LISTEN:8000,reuseaddr,fork UNIX-CONNECT:abc

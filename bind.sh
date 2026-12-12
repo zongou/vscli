@@ -1,0 +1,1 @@
+socat TCP-LISTEN:8000,reuseaddr,fork UNIX-CONNECT:abc
